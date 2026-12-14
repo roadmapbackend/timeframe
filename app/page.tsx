@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState, useEffect, useMemo, useCallback } from 'react';
+import Link from 'next/link';
 import { ChevronDown, RotateCcw } from 'lucide-react';
 import { CommandPalette } from '@/components/layout/CommandPalette';
 import { TrackerBar } from '@/components/tracker/TrackerBar';
@@ -10,8 +11,14 @@ import { TaskCard } from '@/components/tasks/TaskCard';
 import { TaskPanel } from '@/components/tasks/TaskPanel';
 import { CalendarHistory } from '@/components/tasks/CalendarHistory';
 import { stripWindowForDay } from '@/components/tasks/DayStrip';
+import { HabitForm } from '@/components/habits/HabitForm';
+import { HabitsToday } from '@/components/habits/HabitsToday';
+import { useHabits } from '@/hooks/useHabits';
+import { useHabitStats } from '@/hooks/useHabitStats';
 import { useTracker } from '@/hooks/useTracker';
 import { useProjects } from '@/hooks/useProjects';
+import { habitForTask, habitProgress } from '@/lib/habits';
+import { habitHue, pickHabitColor } from '@/lib/habitColors';
 import { Task, TimeEntry } from '@/types';
 import {
   formatDayLabel,
@@ -26,6 +33,7 @@ const MIN_GAP_SECONDS = 15 * 60;
 export default function DashboardPage() {
   const tr = useTracker();
   const { projects, createProject } = useProjects();
+  const hb = useHabits();
 
   const [selectedTaskId, setSelectedTaskId] = useState<string | null>(null);
   const [isManualOpen, setIsManualOpen] = useState(false);
@@ -33,6 +41,7 @@ export default function DashboardPage() {
   const [showGaps, setShowGaps] = useState(false);
   const [isPaletteOpen, setIsPaletteOpen] = useState(false);
   const [splitTarget, setSplitTarget] = useState<TimeEntry | null>(null);
+  const [habitFormTask, setHabitFormTask] = useState<Task | null>(null);
   const [today, setToday] = useState<string>('');
 
   // Local date is only known in the browser
@@ -143,6 +152,45 @@ export default function DashboardPage() {
 
   const selectedTask = selectedTaskId ? tr.tasks.find((t) => t.id === selectedTaskId) || null : null;
 
+  /* ---------- habits ---------- */
+  const activeHabits = useMemo(() => hb.habits.filter((h) => !h.is_archived), [hb.habits]);
+  const habitStats = useHabitStats(
+    activeHabits,
+    hb.checks,
+    tr.tasks,
+    tr.entries,
+    runningTaskId,
+    tr.elapsedSeconds
+  );
+  const runningHabitId = runningTask ? habitForTask(activeHabits, runningTask)?.id ?? null : null;
+
+  const renderHabitSlot = (task: Task) => {
+    if (hb.needsMigration || hb.isLoading || !today) return null;
+    const habit = habitForTask(activeHabits, task);
+    if (!habit) {
+      return (
+        <button
+          type="button"
+          onClick={() => setHabitFormTask(task)}
+          className="text-xs text-muted-foreground hover:text-foreground cursor-pointer"
+        >
+          + Track as habit
+        </button>
+      );
+    }
+    const progress = habitProgress(habit, habitStats.doneDays.get(habit.id) || new Set(), today);
+    return (
+      <Link
+        href="/habits"
+        className="habit-hue inline-flex items-center gap-2 text-xs text-muted-foreground hover:text-foreground"
+        style={habitHue(habit.color)}
+      >
+        <span className="w-2 h-2 rounded-full" style={{ background: 'var(--habit)' }} aria-hidden="true" />
+        Habit: {progress.label}
+      </Link>
+    );
+  };
+
   /* ---------- actions ---------- */
   const resume = useCallback(
     async (task: Task) => {
@@ -240,6 +288,18 @@ export default function DashboardPage() {
             onCreateProject={createProject}
           />
         </section>
+
+        {!hb.needsMigration && (
+          <HabitsToday
+            habits={activeHabits}
+            stats={habitStats}
+            today={today}
+            runningHabitId={runningHabitId}
+            onToggle={(h) => hb.toggleCheck(h.id, today)}
+            onStart={(h) => tr.startHabit(h)}
+            onStop={stop}
+          />
+        )}
 
         <section className="space-y-3">
           {isLoading ? (
@@ -342,6 +402,7 @@ export default function DashboardPage() {
             await tr.deleteTask(selectedTask);
           }}
           onOpenTask={(t) => openTask(t.id, true)}
+          habitSlot={renderHabitSlot(selectedTask)}
         />
       )}
 
@@ -366,6 +427,18 @@ export default function DashboardPage() {
         }
       />
 
+      {habitFormTask && (
+        <HabitForm
+          defaultName={habitFormTask.title}
+          defaultColor={pickHabitColor(
+            hb.habits,
+            habitFormTask.project_id ? projectMap.get(habitFormTask.project_id)?.color : null
+          )}
+          onClose={() => setHabitFormTask(null)}
+          onSubmit={(input) => hb.createHabit(input, habitFormTask.thread_id)}
+        />
+      )}
+
       <SplitEntryModal
         entry={splitTarget}
         onClose={() => setSplitTarget(null)}
@@ -382,12 +455,15 @@ export default function DashboardPage() {
         onResumeTask={resume}
       />
 
-      {tr.syncError && (
+      {(tr.syncError || hb.syncError) && (
         <div className="fixed bottom-5 right-5 z-50 max-w-sm flex items-start gap-3 px-4 py-3 rounded-lg border border-saffron/50 bg-card text-card-foreground text-xs shadow-lg">
-          <span className="flex-1 font-mono break-words">{tr.syncError}</span>
+          <span className="flex-1 font-mono break-words">{tr.syncError || hb.syncError}</span>
           <button
             type="button"
-            onClick={tr.clearSyncError}
+            onClick={() => {
+              tr.clearSyncError();
+              hb.clearSyncError();
+            }}
             className="text-muted-foreground hover:text-foreground shrink-0 cursor-pointer"
           >
             Dismiss

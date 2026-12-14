@@ -6,7 +6,7 @@ import { usePathname, useRouter } from 'next/navigation';
 import { createClient } from '@/lib/supabase/client';
 import { formatDuration } from '@/lib/utils';
 import { useTimeEntries } from '@/hooks/useTimeEntries';
-import { Sun, Moon, Square } from 'lucide-react';
+import { LogOut, Sun, Moon, Square } from 'lucide-react';
 
 interface EditorialNavProps {
   isCloudConnected?: boolean;
@@ -87,6 +87,7 @@ export function EditorialNav({
   const links = [
     { label: 'Today', href: '/' },
     { label: 'Tasks', href: '/tasks' },
+    { label: 'Habits', href: '/habits' },
     { label: 'Analytics', href: '/analytics' },
     { label: 'Review', href: '/review' },
   ];
@@ -98,7 +99,7 @@ export function EditorialNav({
 
   if (pathname.startsWith('/login')) return null;
 
-  const pillWidth = isExpanded ? 'w-[min(90vw,460px)]' : 'w-[122px]';
+  const pillWidth = isExpanded ? 'w-[min(94vw,520px)]' : 'w-[122px]';
   const pillHeight = isExpanded ? 'h-[48px]' : 'h-[38px]';
   const pillRadius = isExpanded ? 'rounded-[18px]' : 'rounded-[19px]';
 
@@ -149,13 +150,13 @@ export function EditorialNav({
           {/* Layer 2: Expanded floating navbar */}
           <div
             aria-hidden={!isExpanded}
-            className={`absolute inset-0 flex items-center justify-between px-4 sm:px-5 text-xs sm:text-sm whitespace-nowrap transition-[opacity,transform,filter] duration-350 ease-[cubic-bezier(0.32,0.72,0,1)] ${
+            className={`absolute inset-0 flex items-center justify-between px-2.5 sm:px-5 text-xs sm:text-sm whitespace-nowrap transition-[opacity,transform,filter] duration-350 ease-[cubic-bezier(0.32,0.72,0,1)] ${
               isExpanded
                 ? 'opacity-100 scale-100 blur-0 delay-75'
                 : 'opacity-0 scale-95 blur-[4px] pointer-events-none'
             }`}
           >
-            <div className="flex items-center gap-2 sm:gap-4">
+            <div className="flex items-center sm:gap-2.5">
               {links.map((item) => {
                 const isActive = pathname === item.href;
                 return (
@@ -163,7 +164,7 @@ export function EditorialNav({
                     key={item.href}
                     href={item.href}
                     tabIndex={isExpanded ? 0 : -1}
-                    className={`px-2 py-1 rounded-lg transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-saffron ${
+                    className={`px-1.5 sm:px-2 py-1 rounded-lg transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-saffron ${
                       isActive
                         ? 'text-foreground font-semibold bg-foreground/8'
                         : 'text-muted-foreground hover:text-foreground'
@@ -175,7 +176,7 @@ export function EditorialNav({
               })}
             </div>
 
-            <div className="flex items-center gap-2.5 sm:gap-3">
+            <div className="flex items-center gap-1 sm:gap-3">
               <button
                 type="button"
                 tabIndex={isExpanded ? 0 : -1}
@@ -196,9 +197,12 @@ export function EditorialNav({
                   type="button"
                   tabIndex={isExpanded ? 0 : -1}
                   onClick={handleSignOut}
+                  aria-label="Sign out"
+                  title="Sign out"
                   className="font-mono text-[11px] uppercase tracking-[0.12em] text-muted-foreground hover:text-foreground transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-saffron"
                 >
-                  Sign out
+                  <LogOut className="w-4 h-4 sm:hidden" aria-hidden="true" />
+                  <span className="hidden sm:inline">Sign out</span>
                 </button>
               )}
             </div>

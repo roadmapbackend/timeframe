@@ -117,6 +117,66 @@ export interface Database {
         };
         Relationships: [];
       };
+      habits: {
+        Row: {
+          id: string;
+          user_id: string;
+          name: string;
+          color: string;
+          thread_id: string;
+          goal_count: number;
+          goal_period: 'day' | 'week' | 'month';
+          min_seconds: number;
+          is_archived: boolean;
+          created_at: string;
+        };
+        Insert: {
+          id?: string;
+          user_id?: string;
+          name: string;
+          color: string;
+          thread_id: string;
+          goal_count?: number;
+          goal_period?: 'day' | 'week' | 'month';
+          min_seconds?: number;
+          is_archived?: boolean;
+          created_at?: string;
+        };
+        Update: {
+          id?: string;
+          user_id?: string;
+          name?: string;
+          color?: string;
+          thread_id?: string;
+          goal_count?: number;
+          goal_period?: 'day' | 'week' | 'month';
+          min_seconds?: number;
+          is_archived?: boolean;
+          created_at?: string;
+        };
+        Relationships: [];
+      };
+      habit_checks: {
+        Row: {
+          habit_id: string;
+          day: string;
+          user_id: string;
+          created_at: string;
+        };
+        Insert: {
+          habit_id: string;
+          day: string;
+          user_id?: string;
+          created_at?: string;
+        };
+        Update: {
+          habit_id?: string;
+          day?: string;
+          user_id?: string;
+          created_at?: string;
+        };
+        Relationships: [];
+      };
     };
     Views: {
       [_ in never]: never;

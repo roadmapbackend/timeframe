@@ -3,6 +3,7 @@
 import { useState, useEffect, useCallback, useMemo, useRef, useId } from 'react';
 import { TimeEntry, EntrySource, Task } from '@/types';
 import { createClient } from '@/lib/supabase/client';
+import { fetchAll } from '@/lib/supabase/fetchAll';
 import { STORAGE_KEY_ENTRIES } from '@/lib/constants';
 import { formatDuration, newId } from '@/lib/utils';
 
@@ -103,13 +104,19 @@ export function useTimeEntries() {
 
     if (supabase) {
       try {
-        const { data, error } = await supabase
-          .from('time_entries')
-          .select('*')
-          .order('started_at', { ascending: false });
+        const { data, error } = await fetchAll<TimeEntry>(
+          (from, to) =>
+            supabase
+              .from('time_entries')
+              .select('*', { count: 'exact' })
+              .order('started_at', { ascending: false })
+              .order('id')
+              .range(from, to),
+          (e) => e.id
+        );
 
         if (!error && data) {
-          commit(() => data as TimeEntry[]);
+          commit(() => data);
           setIsCloudConnected(true);
           setIsLoading(false);
           return;

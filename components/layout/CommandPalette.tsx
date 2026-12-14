@@ -2,7 +2,7 @@
 
 import React, { useState, useEffect, useMemo } from 'react';
 import { useRouter } from 'next/navigation';
-import { Search, Clock, CheckSquare, BarChart3, FileText, Play, Square, Plus } from 'lucide-react';
+import { Search, Clock, CheckSquare, BarChart3, Grid3x3, FileText, Play, Square, Plus } from 'lucide-react';
 import { Task } from '@/types';
 
 interface CommandPaletteProps {
@@ -61,6 +61,13 @@ export function CommandPalette({
         shortcut: '',
         icon: CheckSquare,
         run: () => router.push('/tasks'),
+      },
+      {
+        id: 'nav-habits',
+        label: 'Go to Habits',
+        shortcut: '',
+        icon: Grid3x3,
+        run: () => router.push('/habits'),
       },
       {
         id: 'nav-analytics',

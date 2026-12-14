@@ -34,6 +34,14 @@ body {
   -moz-osx-font-smoothing: grayscale;
 }
 
+/* Habit colours: each element sets both values (see lib/habitColors), the theme picks one */
+.habit-hue {
+  --habit: var(--habit-light);
+}
+.dark .habit-hue {
+  --habit: var(--habit-dark);
+}
+
 /* Remove default number input spinners */
 input[type="number"]::-webkit-inner-spin-button,
 input[type="number"]::-webkit-outer-spin-button {
