@@ -1,7 +1,7 @@
 'use client';
 
 import { useCallback, useState } from 'react';
-import { Task, TaskPriority, TimeEntry, EntrySource } from '@/types';
+import { Habit, Task, TaskPriority, TimeEntry, EntrySource } from '@/types';
 import { useTasks } from './useTasks';
 import { useTimeEntries } from './useTimeEntries';
 import { getLocalDayKey, normalizeTitle, todayKey } from '@/lib/utils';
@@ -56,6 +56,23 @@ export function useTracker() {
       return target;
     },
     [todaysCopy, e]
+  );
+
+  /** Start a habit's timer: resumes its task, or creates the first card in its thread */
+  const startHabit = useCallback(
+    async (habit: Habit): Promise<Task | null> => {
+      const norm = normalizeTitle(habit.name);
+      const newestFirst = [...t.tasks].sort((a, b) => b.day.localeCompare(a.day));
+      const latest =
+        newestFirst.find((x) => x.thread_id === habit.thread_id) ||
+        newestFirst.find((x) => normalizeTitle(x.title) === norm);
+      if (latest) return resumeTask(latest);
+
+      const task = await t.createTask({ title: habit.name, threadId: habit.thread_id });
+      if (task) await e.startSession(task);
+      return task;
+    },
+    [t, e, resumeTask]
   );
 
   /** Start the timer by name (typed in the bar). Empty name → Untitled N. */
@@ -246,6 +263,7 @@ export function useTracker() {
     tasks: t.tasks,
     tasksLoading: t.isLoading,
     resumeTask,
+    startHabit,
     startByTitle,
     logSession,
     stopTimer,

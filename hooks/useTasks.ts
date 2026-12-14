@@ -3,6 +3,7 @@
 import { useState, useEffect, useCallback, useRef, useId } from 'react';
 import { Task, TaskPriority } from '@/types';
 import { createClient } from '@/lib/supabase/client';
+import { fetchAll } from '@/lib/supabase/fetchAll';
 import { newId, normalizeTitle, todayKey } from '@/lib/utils';
 
 const LOCAL_TASKS_KEY = 'notion_tasks_backup_v2';
@@ -41,14 +42,20 @@ export function useTasks() {
   const loadTasks = useCallback(async () => {
     const supabase = createClient();
     if (supabase) {
-      const { data, error } = await supabase
-        .from('tasks')
-        .select('*')
-        .order('day', { ascending: false })
-        .order('created_at', { ascending: false });
+      const { data, error } = await fetchAll<Task>(
+        (from, to) =>
+          supabase
+            .from('tasks')
+            .select('*', { count: 'exact' })
+            .order('day', { ascending: false })
+            .order('created_at', { ascending: false })
+            .order('id')
+            .range(from, to),
+        (t) => t.id
+      );
 
       if (!error && data) {
-        commit(() => data as Task[]);
+        commit(() => data);
         setIsLoading(false);
         return;
       }

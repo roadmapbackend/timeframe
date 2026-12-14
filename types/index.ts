@@ -40,6 +40,31 @@ export interface TimeEntry {
   created_at?: string;
 }
 
+export type HabitPeriod = 'day' | 'week' | 'month';
+
+/** A task you want to keep coming back to. Follows the task's thread across days. */
+export interface Habit {
+  id: string;
+  user_id?: string;
+  name: string;
+  color: string;
+  thread_id: string;
+  /** Days to complete per goal_period (always 1 for 'day') */
+  goal_count: number;
+  goal_period: HabitPeriod;
+  /** Tracked time needed for a day to count; 0 = any time */
+  min_seconds: number;
+  is_archived: boolean;
+  created_at: string;
+}
+
+/** A day ticked by hand. Days done through tracked time are not stored. */
+export interface HabitCheck {
+  habit_id: string;
+  /** Local calendar day, YYYY-MM-DD */
+  day: string;
+}
+
 export type TimePeriod = 'day' | 'week' | 'month';
 
 export interface AnalyticsSummary {

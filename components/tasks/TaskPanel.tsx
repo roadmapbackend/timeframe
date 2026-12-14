@@ -39,6 +39,8 @@ interface TaskPanelProps {
   onLogTime: (startedAt: Date, durationSeconds: number) => void;
   onDeleteTask: () => void;
   onOpenTask: (task: Task) => void;
+  /** Habit status or "Track as habit", shown under the totals */
+  habitSlot?: React.ReactNode;
 }
 
 /* Side panel (bottom sheet on mobile) listing every session of one task card. */
@@ -251,6 +253,8 @@ export function TaskPanel(props: TaskPanelProps) {
             </div>
           )}
         </div>
+
+        {props.habitSlot && <div className="px-6 pt-3">{props.habitSlot}</div>}
 
         {/* Sessions */}
         <div className="flex-1 overflow-y-auto px-6 py-5 space-y-6">
